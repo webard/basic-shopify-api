@@ -54,7 +54,8 @@ class AuthRequest extends AbstractMiddleware
                         );
                     } else {
                         // Public: Add the token header
-                        $request = $request->withHeader(BasicShopifyAPI::HEADER_ACCESS_TOKEN, $accessToken);
+                        // (an empty value without a token, as Guzzle 7 sent it; Guzzle 8 refuses null)
+                        $request = $request->withHeader(BasicShopifyAPI::HEADER_ACCESS_TOKEN, $accessToken ?? '');
                     }
                 } else {
                     // Checks for Graph

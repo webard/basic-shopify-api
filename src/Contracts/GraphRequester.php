@@ -2,7 +2,7 @@
 
 namespace Gnikyt\BasicShopifyAPI\Contracts;
 
-use GuzzleHttp\Promise\Promise;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Uri;
 
 /**
@@ -17,7 +17,7 @@ interface GraphRequester extends LimitAccesser, TimeAccesser, SessionAware, Clie
      * @param array  $variables The optional variables for the query.
      * @param bool   $sync      Optionally wait for the request to finish.
      *
-     * @return array|Promise
+     * @return array|PromiseInterface
      */
     public function request(string $query, array $variables = [], bool $sync = true);
 

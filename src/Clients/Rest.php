@@ -6,7 +6,7 @@ use Exception;
 use Gnikyt\BasicShopifyAPI\Contracts\RestRequester;
 use Gnikyt\BasicShopifyAPI\ResponseAccess;
 use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\TransferException;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -105,6 +105,9 @@ class Rest extends AbstractClient implements RestRequester
      */
     public function request(string $type, string $path, ?array $params = null, array $headers = [], bool $sync = true)
     {
+        // HTTP methods are case-sensitive (Guzzle 8 sends them as given): normalise
+        $type = strtoupper($type);
+
         // Build URI
         $uri = $this->getBaseUri()->withPath($path);
 
@@ -117,13 +120,13 @@ class Rest extends AbstractClient implements RestRequester
                 $guzzleParams = $params;
             } else {
                 // Detect type
-                $guzzleParams[strtoupper($type) === 'GET' ? 'query' : 'json'] = $params;
+                $guzzleParams[$type === 'GET' ? 'query' : 'json'] = $params;
             }
         }
 
         // Add custom headers
         if (count($headers) > 0) {
-            $guzzleParams['headers'] = $headers;
+            $guzzleParams['headers'] = $this->normaliseHeaders($headers);
         }
 
         /**
@@ -139,13 +142,13 @@ class Rest extends AbstractClient implements RestRequester
             // Async request
             $promise = $requestFn();
 
-            return $promise->then([$this, 'handleSuccess'], [$this, 'handleFailure']);
+            return $promise->then([$this, 'handleSuccess'], [$this, 'handleRejection']);
         }
 
         // Sync request (default)
         try {
             return $this->handleSuccess($requestFn());
-        } catch (RequestException $e) {
+        } catch (TransferException $e) {
             return $this->handleFailure($e);
         }
     }
@@ -179,13 +182,13 @@ class Rest extends AbstractClient implements RestRequester
     /**
      * Handle failure of response.
      *
-     * @param RequestException $e
+     * @param TransferException $e The failure: a response-aware error (4xx, 5xx) or a network one (timeout, connection).
      *
      * @return array
      */
-    public function handleFailure(RequestException $e): array
+    public function handleFailure(TransferException $e): array
     {
-        $resp = $e->getResponse();
+        $resp = $this->responseOf($e);
         $body = null;
         $status = null;
 
@@ -211,5 +214,26 @@ class Rest extends AbstractClient implements RestRequester
             'exception' => $e,
             'timestamps' => $this->getTimeStore()->get($this->getSession()),
         ];
+    }
+
+    /**
+     * Casts scalar header values to strings, as Guzzle 7 did by itself
+     * (Guzzle 8 accepts only strings or non-empty lists of strings).
+     *
+     * @param array $headers The custom headers.
+     *
+     * @return array
+     */
+    protected function normaliseHeaders(array $headers): array
+    {
+        foreach ($headers as $name => $value) {
+            if (is_array($value)) {
+                $headers[$name] = array_map(fn ($item) => is_scalar($item) || $item === null ? (string) $item : $item, $value);
+            } elseif (is_scalar($value) || $value === null) {
+                $headers[$name] = (string) $value;
+            }
+        }
+
+        return $headers;
     }
 }

@@ -3,7 +3,7 @@
 namespace Gnikyt\BasicShopifyAPI\Clients;
 
 use Gnikyt\BasicShopifyAPI\Contracts\GraphRequester;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\TransferException;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -46,7 +46,7 @@ class Graph extends AbstractClient implements GraphRequester
             // Async request
             $promise = $requestFn($request);
 
-            return $promise->then([$this, 'handleSuccess'], [$this, 'handleFailure']);
+            return $promise->then([$this, 'handleSuccess'], [$this, 'handleRejection']);
         }
 
         // Sync request (default)
@@ -54,7 +54,7 @@ class Graph extends AbstractClient implements GraphRequester
             $response = $requestFn($request);
 
             return $this->handleSuccess($response);
-        } catch (RequestException $e) {
+        } catch (TransferException $e) {
             return $this->handleFailure($e);
         }
     }
@@ -84,13 +84,13 @@ class Graph extends AbstractClient implements GraphRequester
     /**
      * Handle failure of response.
      *
-     * @param RequestException $e
+     * @param TransferException $e The failure: a response-aware error (4xx, 5xx) or a network one (timeout, connection).
      *
      * @return array
      */
-    public function handleFailure(RequestException $e): array
+    public function handleFailure(TransferException $e): array
     {
-        $resp = $e->getResponse();
+        $resp = $this->responseOf($e);
         $body = null;
         $status = null;
 

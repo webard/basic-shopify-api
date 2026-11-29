@@ -22,7 +22,7 @@ use Gnikyt\BasicShopifyAPI\Traits\ResponseTransform;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\HandlerStack;
-use GuzzleHttp\Promise\Promise;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleRetry\GuzzleRetryMiddleware;
 
 /**
@@ -418,7 +418,7 @@ class BasicShopifyAPI implements SessionAware, ClientAware
      *
      * @see graph
      */
-    public function graphAsync(string $query, array $variables = []): Promise
+    public function graphAsync(string $query, array $variables = []): PromiseInterface
     {
         return $this->graph($query, $variables, false);
     }
@@ -437,7 +437,7 @@ class BasicShopifyAPI implements SessionAware, ClientAware
      *
      * @see rest
      */
-    public function restAsync(string $type, string $path, ?array $params = null, array $headers = []): Promise
+    public function restAsync(string $type, string $path, ?array $params = null, array $headers = []): PromiseInterface
     {
         return $this->rest($type, $path, $params, $headers, false);
     }

@@ -14,7 +14,10 @@ use Gnikyt\BasicShopifyAPI\Options;
 use Gnikyt\BasicShopifyAPI\Session;
 use Gnikyt\BasicShopifyAPI\Traits\ResponseTransform;
 use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\Psr7\Uri;
+use Psr\Http\Message\ResponseInterface;
+use Throwable;
 
 /**
  * Base client class.
@@ -22,6 +25,15 @@ use GuzzleHttp\Psr7\Uri;
 abstract class AbstractClient implements TimeAccesser, SessionAware, LimitAccesser, ClientAware, Respondable
 {
     use ResponseTransform;
+
+    /**
+     * Builds the failure envelope of a request.
+     *
+     * @param TransferException $e The failure.
+     *
+     * @return array
+     */
+    abstract public function handleFailure(TransferException $e): array;
 
     /**
      * The time store implementation.
@@ -164,5 +176,48 @@ abstract class AbstractClient implements TimeAccesser, SessionAware, LimitAccess
     public function getOptions(): Options
     {
         return $this->options;
+    }
+
+    /**
+     * Handles a rejected async request: Guzzle transfer failures become the
+     * failure envelope (like a sync request), anything else stays a rejection.
+     *
+     * @param mixed $reason The rejection reason.
+     *
+     * @throws Throwable When the reason is not a Guzzle transfer failure.
+     *
+     * @return array
+     */
+    public function handleRejection($reason): array
+    {
+        if ($reason instanceof TransferException) {
+            return $this->handleFailure($reason);
+        }
+
+        if ($reason instanceof Throwable) {
+            throw $reason;
+        }
+
+        throw new Exception('Request was rejected: '.(is_scalar($reason) ? (string) $reason : get_debug_type($reason)));
+    }
+
+    /**
+     * The response of a failed request, when there is one.
+     * Guzzle 7 exposes it on every RequestException (nullable), Guzzle 8 only on a
+     * ResponseException; network failures (timeouts, connection errors) have none.
+     *
+     * @param TransferException $e The failure.
+     *
+     * @return ResponseInterface|null
+     */
+    protected function responseOf(TransferException $e): ?ResponseInterface
+    {
+        if (!method_exists($e, 'getResponse')) {
+            return null;
+        }
+
+        $response = $e->getResponse();
+
+        return $response instanceof ResponseInterface ? $response : null;
     }
 }

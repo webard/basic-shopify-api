@@ -4,7 +4,7 @@ namespace Gnikyt\BasicShopifyAPI\Contracts;
 
 use Exception;
 use Gnikyt\BasicShopifyAPI\ResponseAccess;
-use GuzzleHttp\Promise\Promise;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Uri;
 
 /**
@@ -23,7 +23,7 @@ interface RestRequester extends LimitAccesser, TimeAccesser, SessionAware, Clien
      *
      * @throws Exception
      *
-     * @return array|Promise
+     * @return array|PromiseInterface
      */
     public function request(string $type, string $path, ?array $params = null, array $headers = [], bool $sync = true);
 
