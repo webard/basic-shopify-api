@@ -5,5 +5,3 @@ parameters:
 		- test
 	ignoreErrors:
 		- '#Access to an undefined property Gnikyt\\BasicShopifyAPI\\ResponseAccess::\$.*\.#'
-	parallel:
-		maximumNumberOfProcesses: 2
