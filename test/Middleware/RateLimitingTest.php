@@ -13,7 +13,6 @@ class RateLimitingTest extends BaseTest
     {
         // Make the method accessible
         $method = new ReflectionMethod(RateLimiting::class, 'handleRest');
-        $method->setAccessible(true);
 
         // Create the client
         $api = $this->buildClient([]);
@@ -38,7 +37,6 @@ class RateLimitingTest extends BaseTest
     {
         // Make the method accessible
         $method = new ReflectionMethod(RateLimiting::class, 'handleRest');
-        $method->setAccessible(true);
 
         // Create the client
         $api = $this->buildClient([]);
@@ -66,7 +64,6 @@ class RateLimitingTest extends BaseTest
     {
         // Make the method accessible
         $method = new ReflectionMethod(RateLimiting::class, 'handleGraph');
-        $method->setAccessible(true);
 
         // Create the client
         $api = $this->buildClient([]);
@@ -94,7 +91,6 @@ class RateLimitingTest extends BaseTest
     {
         // Make the method accessible
         $method = new ReflectionMethod(RateLimiting::class, 'handleGraph');
-        $method->setAccessible(true);
 
         // Create the client
         $api = $this->buildClient([]);
