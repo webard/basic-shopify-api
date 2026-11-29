@@ -100,11 +100,8 @@ class Graph extends AbstractClient implements GraphRequester
             $status = $resp->getStatusCode();
 
             // Build the error object
-            if ($rawBody !== null) {
-                // Convert data to response
-                $body = $this->toResponse($rawBody);
-                $body = $body->hasErrors() ? $body->getErrors() : null;
-            }
+            $body = $this->toResponse($rawBody);
+            $body = $body->hasErrors() ? $body->getErrors() : null;
         }
 
         return [

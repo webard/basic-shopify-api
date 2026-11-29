@@ -88,7 +88,7 @@ class Rest extends AbstractClient implements RestRequester
             'scope' => $scopes,
             'redirect_uri' => $redirectUri,
         ];
-        if ($mode !== null && $mode !== 'offline') {
+        if ($mode !== 'offline') {
             $query['grant_options'] = [$mode];
         }
 
@@ -198,11 +198,8 @@ class Rest extends AbstractClient implements RestRequester
             $status = $resp->getStatusCode();
 
             // Build the error object
-            if ($rawBody !== null) {
-                // Convert data to response
-                $body = $this->toResponse($rawBody);
-                $body = $body->hasErrors() ? $body->getErrors() : null;
-            }
+            $body = $this->toResponse($rawBody);
+            $body = $body->hasErrors() ? $body->getErrors() : null;
         }
 
         return [

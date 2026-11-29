@@ -2,7 +2,6 @@
 
 namespace Gnikyt\BasicShopifyAPI\Middleware;
 
-use Gnikyt\BasicShopifyAPI\BasicShopifyAPI;
 use Gnikyt\BasicShopifyAPI\Traits\IsResponseType;
 use Gnikyt\BasicShopifyAPI\Traits\ResponseTransform;
 use Psr\Http\Message\RequestInterface;

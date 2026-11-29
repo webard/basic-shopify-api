@@ -79,7 +79,7 @@ class ResponseAccessTest extends BaseTest
         ]);
 
         $this->assertSame(['names'], $resp->keys());
-        $this->assertSame(array_values($names), $resp->names->values());
+        $this->assertSame($names, $resp->names->values());
     }
 
     public function testJsonSerialize(): void

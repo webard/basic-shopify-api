@@ -108,10 +108,9 @@ class GraphTest extends BaseTest
         $api->setSession(new Session('example.myshopify.com', '!#@'));
 
         // Run async
-        $promise = $api->graphAsync($this->query[0]);
-        $promise->then(function (): void {
-            $this->assertTrue(true);
-        });
-        $promise->wait();
+        $response = $api->graphAsync($this->query[0])->wait();
+
+        $this->assertFalse($response['errors']);
+        $this->assertSame(200, $response['status']);
     }
 }

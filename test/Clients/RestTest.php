@@ -297,10 +297,9 @@ class RestTest extends BaseTest
         $api->setSession(new Session('example.myshopify.com', '!#@'));
 
         // Run async
-        $promise = $api->restAsync('GET', '/admin/shop.json');
-        $promise->then(function (): void {
-            $this->assertTrue(true);
-        });
-        $promise->wait();
+        $response = $api->restAsync('GET', '/admin/shop.json')->wait();
+
+        $this->assertFalse($response['errors']);
+        $this->assertSame(200, $response['status']);
     }
 }
