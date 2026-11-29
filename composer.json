@@ -41,6 +41,9 @@
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.5 || ^12.0"
     },
+    "replace": {
+        "gnikyt/basic-shopify-api": "^9.0 || ^10.0 || ^11.0"
+    },
     "autoload": {
         "psr-4": {
             "Gnikyt\\BasicShopifyAPI\\": "src/"
@@ -56,8 +59,5 @@
             "ergebnis/composer-normalize": true
         },
         "sort-packages": true
-    },
-    "replace": {
-        "gnikyt/basic-shopify-api": "^9.0 || ^10.0 || ^11.0"
     }
 }

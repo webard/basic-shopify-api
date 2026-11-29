@@ -1,80 +1,101 @@
-name: Package Test
+name: CI
 
-on: [ push, pull_request ]
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  tests:
+    name: PHP ${{ matrix.php }} · Guzzle ${{ matrix.guzzle }} · ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
-
     strategy:
-      max-parallel: 3
+      fail-fast: false
       matrix:
-        php:
-          - '7.3'
-          - '7.4'
-          - '8.0'
-          - '8.1'
-        analysis: [ false ]
-        coverage: [ 'none' ]
-        fast-fail: [ false ]
-        normalize: [ false ]
-        validate: [ false ]
-        exclude:
-          - php: '8.0'
-          - php: '8.1'
+        php: [ '8.2', '8.3', '8.4', '8.5' ]
+        guzzle: [ '7', '8' ]
+        dependencies: [ highest ]
         include:
-          - php: '8.0'
-            analysis: true
-            coverage: 'xdebug'
-            normalize: true
-            validate: true
-          - php: '8.1'
-            fast-fail: true
-
-    name: PHP ${{ matrix.php }}
+          - php: '8.2'
+            guzzle: '7'
+            dependencies: lowest
+          - php: '8.2'
+            guzzle: '8'
+            dependencies: lowest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php: ${{ matrix.php }}
-          coverage: ${{ matrix.coverage }}
+          coverage: none
           extensions: json, mbstring
+
+      - name: Pin Guzzle ${{ matrix.guzzle }}
         env:
-          fail-fast: ${{ matrix.fast-fail }}
-
-      - name: Validate composer setup
-        if: matrix.validate == true
-        run: composer validate --strict
-
-      - name: Get composer cache directory
-        id: composer-cache
-        run: echo "::set-output name=dir::$(composer config cache-files-dir)"
-
-      - name: Cache composer dependencies
-        uses: actions/cache@v2
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: "php-${{ matrix.php }}-${{ hashFiles('**/composer.json') }}"
-          restore-keys: "php-${{ matrix.php }}-${{ hashFiles('**/composer.json') }}"
+          GUZZLE: ${{ matrix.guzzle }}
+        run: |
+          if [ "$GUZZLE" = "7" ]; then
+            composer require --no-update "guzzlehttp/guzzle:^7.8" "caseyamcl/guzzle_retry_middleware:^2.13"
+          else
+            composer require --no-update "guzzlehttp/guzzle:^8.0" "caseyamcl/guzzle_retry_middleware:^3.0"
+          fi
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-progress
+        env:
+          DEPENDENCIES: ${{ matrix.dependencies }}
+        run: |
+          if [ "$DEPENDENCIES" = "lowest" ]; then
+            composer update --prefer-lowest --prefer-dist --no-progress --no-interaction
+          else
+            composer update --prefer-dist --no-progress --no-interaction
+          fi
 
-      - name: Normalize composer file
-        if: matrix.normalize == true
+      - name: Installed versions
+        run: composer show guzzlehttp/guzzle guzzlehttp/psr7 guzzlehttp/promises caseyamcl/guzzle_retry_middleware | grep -E '^(name|versions)'
+
+      - name: Tests
+        run: vendor/bin/phpunit
+
+  quality:
+    name: Static analysis, code style, audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php: '8.5'
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-progress --no-interaction
+
+      - name: Normalize composer.json
         run: composer normalize --dry-run
 
-      - name: Run test suite
-        run: vendor/bin/phpunit -v
+      - name: PHPStan
+        run: vendor/bin/phpstan --memory-limit=-1 --no-progress
 
-      - name: Run static code analysis
-        if: matrix.analysis == true
-        run: vendor/bin/phpstan --memory-limit=-1
+      - name: PHP-CS-Fixer
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
 
-      - name: Upload coverage results
-        uses: codecov/codecov-action@v1
-        if: matrix.coverage != 'none'
+      - name: Composer audit
+        run: composer audit --no-dev

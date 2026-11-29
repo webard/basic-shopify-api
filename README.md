@@ -1,8 +1,13 @@
 # Basic Shopify API
 
-![Tests](https://github.com/gnikyt/Basic-Shopify-API/workflows/Package%20Test/badge.svg?branch=master)
-[![codecov](https://codecov.io/gh/gnikyt/Basic-Shopify-API/branch/master/graph/badge.svg?token=qqUuLItqJj)](https://codecov.io/gh/gnikyt/Basic-Shopify-API)
-[![License](https://poser.pugx.org/gnikyt/basic-shopify-api/license)](https://packagist.org/packages/gnikyt/basic-shopify-api)
+[![CI](https://github.com/webard/basic-shopify-api/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/webard/basic-shopify-api/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+> **This is a maintained fork of [gnikyt/basic-shopify-api](https://github.com/gnikyt/Basic-Shopify-API)** by Tyler King,
+> published as `webard/basic-shopify-api`. It adds Guzzle 8 support (Guzzle 7 keeps working), runs on PHP 8.2 – 8.5 and
+> takes the fixes the original's issues and pull requests asked for — see [CHANGELOG.md](CHANGELOG.md) and
+> [UPGRADING.md](UPGRADING.md). The namespace stays `Gnikyt\BasicShopifyAPI`, and the package `replace`s
+> `gnikyt/basic-shopify-api` 9 – 11, so packages that require the original (e.g. `kyon147/laravel-shopify`) use this one.
 
 A simple, tested, API wrapper for Shopify using Guzzle.
 
@@ -48,7 +53,7 @@ It works with both OAuth and private API apps.
 
 The recommended way to install is [through composer](http://packagist.org).
 
-    composer require gnikyt/basic-shopify-api
+    composer require webard/basic-shopify-api
 
 ## Usage
 

@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 12.0.0
+
+First release of the fork `webard/basic-shopify-api` (replaces `gnikyt/basic-shopify-api` ^9 || ^10 || ^11; namespace unchanged).
+
+* Requires PHP ^8.2; supports Guzzle `^7.8 || ^8.0`, `guzzlehttp/psr7` 2 / 3, `guzzlehttp/promises` 2 / 3 and
+  `caseyamcl/guzzle_retry_middleware` `^2.13 || ^3.0`
+* Failures without a response (timeouts, refused connections — `ConnectException`) return the error envelope with
+  `status` null instead of escaping a sync call; async calls no longer fail with a `TypeError` on them (gnikyt#134)
+* `handleFailure()` takes a `TransferException`; on Guzzle 8 the response is read only from a response-aware exception
+* REST methods are upper-cased and scalar custom header values cast to strings (Guzzle 8 is strict about both)
+* The REST call limit header is read as Shopify sends it, `X-Shopify-Shop-Api-Call-Limit` (gnikyt#153)
+* `graphAsync()` / `restAsync()` return `PromiseInterface`
+* Includes the unreleased upstream fixes after 11.0.0: array parameters in `verifyRequest()` (gnikyt#144, gnikyt#145),
+  PHP 8.4 implicit-nullable fixes (gnikyt#152)
+* PHPUnit 11 / 12, PHPStan 2 (gnikyt#157), CI on PHP 8.2 – 8.5 × Guzzle 7 / 8
+
 ## 11.0.0
 
 * Changes namespace to Gnikyt
