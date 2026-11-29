@@ -93,14 +93,14 @@ class UpdateApiLimits extends AbstractMiddleware
     protected function updateRestLimits(ResponseInterface $response): void
     {
         // Grab the API call limit header returned from Shopify
-        $header = $response->getHeader(BasicShopifyAPI::HEADER_REST_API_LIMITS);
-        if (!$header) {
+        $header = $this->restLimitHeader($response);
+        if ($header === null) {
             // Non-existant, exit
             return;
         }
 
         // Update the limits
-        $calls = explode('/', $header[0]);
+        $calls = explode('/', $header);
         $client = $this->api->getRestClient();
         $client->getLimitStore()->push(
             [

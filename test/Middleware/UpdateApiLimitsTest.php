@@ -48,6 +48,30 @@ class UpdateApiLimitsTest extends BaseTest
         );
     }
 
+    public function testRestRunsWithTheHeaderAsShopifySendsIt(): void
+    {
+        // gnikyt/Basic-Shopify-API#153: Shopify sends X-Shopify-Shop-Api-Call-Limit
+        $api = $this->buildClient([]);
+        $api->setSession(new Session('example.myshopify.com'));
+        $mw = new UpdateApiLimits($api);
+
+        $promise = $mw(
+            function (RequestInterface $request, array $options) {
+                $promise = new Promise();
+                $promise->resolve(new Response(200, ['X-Shopify-Shop-Api-Call-Limit' => '32/40']));
+
+                return $promise;
+            }
+        )(new Request('GET', '/admin/shop.json'), []);
+        $promise->wait();
+
+        $this->assertSame(
+            [['left' => 8, 'made' => 32, 'limit' => 40]],
+            $api->getRestClient()->getLimitStore()->get($api->getSession())
+        );
+        $this->assertSame([], $api->getGraphClient()->getLimitStore()->get($api->getSession()));
+    }
+
     public function testGraphRuns(): void
     {
         // Create the client

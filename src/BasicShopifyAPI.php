@@ -40,6 +40,15 @@ class BasicShopifyAPI implements SessionAware, ClientAware
     public const HEADER_REST_API_LIMITS = 'http_x_shopify_shop_api_call_limit';
 
     /**
+     * Header for per-shop API call limits as Shopify sends it (recieve).
+     * The older constant above is the CGI-style server variable name, which a
+     * PSR-7 response never carries; both are read.
+     *
+     * @var string
+     */
+    public const HEADER_REST_API_CALL_LIMIT = 'X-Shopify-Shop-Api-Call-Limit';
+
+    /**
      * Header for access token (send).
      *
      * @var string

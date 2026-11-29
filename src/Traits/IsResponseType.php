@@ -19,7 +19,7 @@ trait IsResponseType
      */
     protected function isRestResponse(ResponseInterface $response): bool
     {
-        return $response->hasHeader(BasicShopifyAPI::HEADER_REST_API_LIMITS);
+        return $this->restLimitHeader($response) !== null;
     }
 
     /**
@@ -32,5 +32,23 @@ trait IsResponseType
     protected function isGraphResponse(ResponseInterface $response): bool
     {
         return !$this->isRestResponse($response);
+    }
+
+    /**
+     * The REST call limit header ("made/limit"), when the response has one.
+     *
+     * @param ResponseInterface $response
+     *
+     * @return string|null
+     */
+    protected function restLimitHeader(ResponseInterface $response): ?string
+    {
+        foreach ([BasicShopifyAPI::HEADER_REST_API_CALL_LIMIT, BasicShopifyAPI::HEADER_REST_API_LIMITS] as $name) {
+            if ($response->hasHeader($name)) {
+                return $response->getHeaderLine($name);
+            }
+        }
+
+        return null;
     }
 }
