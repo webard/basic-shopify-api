@@ -63,7 +63,9 @@ jobs:
           fi
 
       - name: Installed versions
-        run: composer show guzzlehttp/guzzle guzzlehttp/psr7 guzzlehttp/promises caseyamcl/guzzle_retry_middleware | grep -E '^(name|versions)'
+        run: |
+          php -v | head -1
+          composer show | grep -E '^(guzzlehttp/|caseyamcl/|phpunit/phpunit )'
 
       - name: Tests
         run: vendor/bin/phpunit
@@ -80,7 +82,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php: '8.5'
+          php: '8.2'
           coverage: none
 
       - name: Validate composer.json
